@@ -3,162 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🏆 Melhor do Ano — Votação Online da Turma</title>
-  <!-- SDK Oficial do Supabase -->
+  <title>Anuário da Escola — Melhor do Ano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --bg-card: #1e293b;
-      --bg-card-hover: #273549;
-      --border: #334155;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --gold: #f59e0b;
-      --gold-light: #fbbf24;
-      --gold-glow: rgba(245, 158, 11, 0.25);
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
-      --danger: #ef4444;
-      --success: #10b981;
-      --radius: 14px;
+      --bg: #faf7f2;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3ede2;
+      --border: #e5ddd0;
+      --border-strong: #d4c8b6;
+      --text: #241e18;
+      --text-muted: #6e6357;
+      --accent: #c86d2d;
+      --accent-hover: #ad581d;
+      --accent-soft: #fdf2ea;
+      --olive: #3f624d;
+      --olive-soft: #ecf3ef;
+      --danger: #b9382c;
+      --danger-soft: #fdf0ef;
+      --shadow-sm: 0 2px 8px rgba(36, 30, 24, 0.05);
+      --shadow-md: 0 8px 24px rgba(36, 30, 24, 0.08);
+      --radius: 16px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     body {
-      background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg) 55%);
+      background-color: var(--bg);
+      background-image: radial-gradient(#e5ddd0 0.75px, transparent 0.75px);
+      background-size: 22px 22px;
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 16px 60px;
+      padding: 28px 16px 72px;
+      line-height: 1.5;
     }
 
     .container {
-      max-width: 920px;
+      max-width: 900px;
       margin: 0 auto;
     }
 
+    /* Cabeçalho estilo anuário */
     header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
 
-    .status-row {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
+    .header-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
     }
 
-    .badge {
+    .edition-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #f2d5bf;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .sync-status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--olive);
+      background: var(--olive-soft);
+      border: 1px solid #cde0d5;
+      padding: 5px 12px;
+      border-radius: 999px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--gold-light);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      padding: 4px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
     }
 
-    .badge-db {
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.4);
+    .sync-status.offline {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-color: #f3c6c2;
     }
 
-    .badge-db.offline {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
     }
 
     h1 {
-      font-size: clamp(1.8rem, 4vw, 2.6rem);
-      font-weight: 800;
-      background: linear-gradient(135deg, #fff 20%, var(--gold-light) 85%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(2rem, 4.5vw, 2.85rem);
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
     }
 
     header p {
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 1rem;
+      max-width: 520px;
+      margin: 0 auto;
     }
 
+    /* Abas de navegação */
     .tabs {
       display: flex;
-      gap: 8px;
-      background: rgba(30, 41, 59, 0.8);
+      gap: 6px;
+      background: var(--bg-subtle);
       padding: 6px;
-      border-radius: var(--radius);
+      border-radius: 14px;
       border: 1px solid var(--border);
-      margin-bottom: 24px;
-      backdrop-filter: blur(8px);
+      margin-bottom: 26px;
     }
 
     .tab-btn {
       flex: 1;
-      padding: 12px 10px;
+      padding: 11px 12px;
       border: none;
       border-radius: 10px;
       background: transparent;
       color: var(--text-muted);
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
     }
 
     .tab-btn:hover {
       color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--gold), #d97706);
-      color: #0f172a;
+      background: var(--bg-card);
+      color: var(--text);
       font-weight: 700;
-      box-shadow: 0 4px 14px var(--gold-glow);
+      box-shadow: var(--shadow-sm);
     }
 
     .section {
       display: none;
-      animation: fadeIn 0.25s ease;
+      animation: fadeUp 0.25s ease;
     }
 
     .section.active {
       display: block;
     }
 
-    @keyframes fadeIn {
+    @keyframes fadeUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Categorias */
     .categories {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
       justify-content: center;
     }
 
     .cat-pill {
-      padding: 8px 16px;
+      padding: 9px 16px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-card);
@@ -166,28 +187,35 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.18s;
+      box-shadow: var(--shadow-sm);
     }
 
     .cat-pill:hover {
-      border-color: var(--gold);
+      border-color: var(--border-strong);
       color: var(--text);
     }
 
     .cat-pill.active {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: var(--gold);
-      color: var(--gold-light);
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
     }
 
+    /* Barra de filtros */
     .controls-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 720px) {
       .controls-bar {
         grid-template-columns: 1fr;
       }
@@ -207,64 +235,68 @@
 
     input[type="text"],
     input[type="password"],
+    select,
     textarea {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 13px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg-card);
+      background: var(--bg);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, background-color 0.2s;
     }
 
-    input:focus, textarea:focus {
-      border-color: var(--gold);
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
     }
 
+    /* Grade de alunos */
     .students-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
       margin-bottom: 24px;
     }
 
     .student-card {
       background: var(--bg-card);
-      border: 2px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 12px;
+      padding: 18px 14px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.2s ease;
       position: relative;
       user-select: none;
+      box-shadow: var(--shadow-sm);
     }
 
     .student-card:hover {
-      background: var(--bg-card-hover);
       transform: translateY(-2px);
-      border-color: #475569;
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
     }
 
     .student-card.selected {
-      border-color: var(--gold);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), var(--bg-card));
-      box-shadow: 0 0 0 3px var(--gold-glow);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(200, 109, 45, 0.16);
     }
 
     .student-card .check-badge {
       position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 22px;
-      height: 22px;
+      top: 12px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: var(--gold);
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 0.75rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
       display: none;
       align-items: center;
       justify-content: center;
@@ -275,39 +307,59 @@
     }
 
     .avatar {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       margin: 0 auto 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
       font-size: 1.15rem;
       color: #fff;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
     }
 
     .student-name {
       font-weight: 700;
       font-size: 1rem;
-      margin-bottom: 2px;
+      color: var(--text);
+      margin-bottom: 3px;
       word-break: break-word;
     }
 
     .student-nick {
       font-size: 0.8rem;
       color: var(--text-muted);
+      margin-bottom: 8px;
     }
 
+    .turma-chip {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .student-card.selected .turma-chip {
+      background: #fff;
+      color: var(--accent);
+      border-color: #f2d5bf;
+    }
+
+    /* Botões */
     .btn {
       padding: 12px 20px;
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.18s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -315,37 +367,37 @@
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.48;
       cursor: not-allowed;
     }
 
     .btn-vote {
       width: 100%;
       padding: 16px;
-      font-size: 1.1rem;
-      background: linear-gradient(135deg, var(--gold), #d97706);
-      color: #0f172a;
-      box-shadow: 0 6px 20px var(--gold-glow);
+      font-size: 1.05rem;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(200, 109, 45, 0.25);
     }
 
     .btn-vote:not(:disabled):hover {
+      background: var(--accent-hover);
       transform: translateY(-1px);
-      filter: brightness(1.06);
     }
 
     .btn-primary {
-      background: var(--primary);
+      background: var(--text);
       color: #fff;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
+      background: #3a3128;
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #f3c6c2;
     }
 
     .btn-danger:hover:not(:disabled) {
@@ -360,35 +412,38 @@
     }
 
     .btn-ghost:hover:not(:disabled) {
-      background: var(--bg-card-hover);
+      background: var(--bg-subtle);
     }
 
     .btn-sm {
       padding: 7px 12px;
       font-size: 0.82rem;
-      border-radius: 8px;
+      border-radius: 9px;
     }
 
+    /* Cartões de seção */
     .card-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
       margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
     }
 
+    /* Pódio */
     .podium {
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 12px;
-      margin: 24px 0 28px;
-      min-height: 210px;
+      gap: 14px;
+      margin: 26px 0 30px;
+      min-height: 215px;
     }
 
     .podium-item {
       flex: 1;
-      max-width: 180px;
+      max-width: 185px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -397,31 +452,33 @@
 
     .podium-bar {
       width: 100%;
-      border-radius: 12px 12px 4px 4px;
+      border-radius: 14px 14px 6px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
       padding-top: 12px;
-      font-weight: 800;
-      color: #0f172a;
+      font-weight: 700;
       margin-top: 8px;
+      border: 1px solid rgba(0,0,0,0.06);
     }
 
     .podium-1 .podium-bar {
-      height: 135px;
-      background: linear-gradient(180deg, #fde047, #f59e0b);
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.35);
+      height: 136px;
+      background: linear-gradient(180deg, #f7d58b, #eab354);
+      color: #3d2807;
     }
 
     .podium-2 .podium-bar {
       height: 100px;
-      background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+      background: linear-gradient(180deg, #e7e2da, #cfc7ba);
+      color: #2f2a24;
     }
 
     .podium-3 .podium-bar {
-      height: 75px;
-      background: linear-gradient(180deg, #fdba74, #c2410c);
+      height: 76px;
+      background: linear-gradient(180deg, #e8c3a8, #d29c76);
+      color: #3b200e;
     }
 
     .ranking-row {
@@ -431,29 +488,32 @@
     .ranking-header {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-size: 0.92rem;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       font-weight: 600;
     }
 
     .progress-track {
       width: 100%;
       height: 10px;
-      background: #0f172a;
+      background: var(--bg-subtle);
       border-radius: 999px;
       overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--primary), var(--gold));
+      background: var(--accent);
       border-radius: 999px;
       transition: width 0.4s ease;
     }
 
+    /* Painel Admin */
     .pin-box {
-      max-width: 380px;
-      margin: 20px auto;
+      max-width: 400px;
+      margin: 16px auto;
       text-align: center;
     }
 
@@ -463,19 +523,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
 
     .add-form {
       display: grid;
-      grid-template-columns: 1.4fr 1fr auto;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
       gap: 10px;
       align-items: end;
     }
 
-    @media (max-width: 650px) {
+    @media (max-width: 760px) {
       .add-form {
         grid-template-columns: 1fr;
       }
@@ -483,7 +543,7 @@
 
     .admin-student-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 10px;
       margin-top: 14px;
     }
@@ -493,10 +553,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #0f172a;
+      background: var(--bg);
       border: 1px solid var(--border);
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
     }
 
     .admin-student-info {
@@ -507,15 +567,17 @@
     }
 
     .mini-avatar {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-family: 'Fraunces', Georgia, serif;
       font-weight: 700;
       font-size: 0.85rem;
+      color: #fff;
     }
 
     .truncate {
@@ -524,34 +586,21 @@
       text-overflow: ellipsis;
     }
 
-    .config-alert {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
-      padding: 14px 16px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      font-size: 0.9rem;
-      line-height: 1.45;
-    }
-
     .toast {
       position: fixed;
       bottom: 22px;
       right: 22px;
-      background: #1e293b;
-      border: 1px solid var(--gold);
+      background: var(--text);
       color: #fff;
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.9rem;
+      font-weight: 500;
       z-index: 999;
-      transform: translateY(120%);
+      transform: translateY(130%);
       opacity: 0;
-      transition: all 0.3s ease;
+      transition: all 0.28s ease;
     }
 
     .toast.show {
@@ -572,23 +621,19 @@
 
   <div class="container">
     <header>
-      <div class="status-row">
-        <div class="badge">VOTAÇÃO OFICIAL DA TURMA</div>
-        <div class="badge badge-db" id="db-status-badge">🟢 Conectando ao Supabase...</div>
+      <div class="header-meta">
+        <span class="edition-tag">Anuário da Turma • Edição 2026</span>
+        <span class="sync-status" id="db-status-badge"><span class="dot"></span> Sincronizando...</span>
       </div>
-      <h1>🏆 Melhor do Ano</h1>
-      <p>Votação online sincronizada em tempo real com banco de dados!</p>
+      <h1>Melhor do Ano</h1>
+      <p>Escolha os colegas que marcaram o ano em cada categoria da escola.</p>
     </header>
-
-    <div class="config-alert" id="config-warning" style="display:none;">
-      ⚠️ <strong>Falta configurar o Supabase:</strong> Abra este arquivo HTML no editor de texto e preencha <code>SUPABASE_URL</code> e <code>SUPABASE_ANON_KEY</code> no início do <code>&lt;script&gt;</code>.
-    </div>
 
     <!-- Navegação -->
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="votar">🗳️ Votar</button>
-      <button class="tab-btn" data-tab="resultados">📊 Resultados (<span id="total-votes-badge">0</span>)</button>
-      <button class="tab-btn" data-tab="admin">⚙️ Admin (<span id="total-students-badge">0</span>)</button>
+      <button class="tab-btn active" data-tab="votar">Votar</button>
+      <button class="tab-btn" data-tab="resultados">Resultados (<span id="total-votes-badge">0</span>)</button>
+      <button class="tab-btn" data-tab="admin">Coordenação (<span id="total-students-badge">0</span>)</button>
     </nav>
 
     <!-- ABA 1: VOTAR -->
@@ -597,23 +642,29 @@
 
       <div class="controls-bar">
         <div class="input-group">
-          <label for="voter-name">Seu nome (opcional — deixe vazio para anônimo)</label>
-          <input type="text" id="voter-name" placeholder="Ex: João Pedro" />
+          <label for="filter-vote-turma">Filtrar por turma</label>
+          <select id="filter-vote-turma">
+            <option value="TODAS">Todas as turmas</option>
+          </select>
         </div>
         <div class="input-group">
-          <label for="search-student">Buscar colega na lista</label>
-          <input type="text" id="search-student" placeholder="Digite um nome ou @..." />
+          <label for="search-student">Buscar colega</label>
+          <input type="text" id="search-student" placeholder="Nome ou apelido..." />
+        </div>
+        <div class="input-group">
+          <label for="voter-name">Seu nome (opcional)</label>
+          <input type="text" id="voter-name" placeholder="Deixe vazio para voto anônimo" />
         </div>
       </div>
 
       <div class="students-grid" id="students-grid">
-        <p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">
-          Carregando integrantes da turma...
+        <p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:28px;">
+          Carregando lista de alunos...
         </p>
       </div>
 
       <button class="btn btn-vote" id="btn-confirm-vote" disabled>
-        Selecione um integrante acima para votar
+        Selecione um colega acima para registrar seu voto
       </button>
     </section>
 
@@ -622,14 +673,16 @@
       <div class="categories" id="result-categories"></div>
 
       <div class="card-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
           <div>
-            <h2 id="result-cat-title" style="font-size:1.25rem;">🏆 Melhor do Ano</h2>
-            <p id="result-cat-subtitle" style="color:var(--text-muted); font-size:0.88rem;">0 votos computados nesta categoria</p>
+            <h2 id="result-cat-title" style="font-family:'Fraunces',serif; font-size:1.4rem;">🏆 Melhor do Ano</h2>
+            <p id="result-cat-subtitle" style="color:var(--text-muted); font-size:0.88rem;">0 votos registrados</p>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-ghost btn-sm" id="btn-refresh-data">🔄 Atualizar</button>
-            <button class="btn btn-ghost btn-sm" id="btn-copy-results">📋 Copiar Placar</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="filter-result-turma" style="width:auto; padding:7px 12px; font-size:0.85rem;">
+              <option value="TODAS">Todas as turmas</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btn-copy-results">Copiar placar</button>
           </div>
         </div>
 
@@ -638,79 +691,90 @@
       </div>
 
       <div class="card-box">
-        <h3 style="font-size:1rem; margin-bottom:10px;">🕒 Últimos votos registrados no banco</h3>
+        <h3 style="font-size:0.98rem; margin-bottom:10px;">Últimos votos registrados</h3>
         <div id="recent-votes-list" style="color:var(--text-muted); font-size:0.88rem;">
           Nenhum voto registrado ainda.
         </div>
       </div>
     </section>
 
-    <!-- ABA 3: ADMIN -->
+    <!-- ABA 3: COORDENAÇÃO / ADMIN -->
     <section id="tab-admin" class="section">
       <div id="admin-lock-screen" class="card-box pin-box">
-        <div style="font-size:2.2rem; margin-bottom:8px;">🔐</div>
-        <h2 style="margin-bottom:6px;">Área do Administrador</h2>
-        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:16px;">
-          Digite o PIN salvo no Supabase para incluir ou excluir alunos.<br>
-          <small>(PIN padrão inicial: <strong>1234</strong>)</small>
+        <h2 style="font-family:'Fraunces',serif; margin-bottom:6px;">Acesso da Coordenação</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:18px;">
+          Informe o PIN para cadastrar ou remover alunos e turmas.<br>
+          <small>(PIN inicial: <strong>1234</strong>)</small>
         </p>
         <div style="display:flex; gap:8px;">
-          <input type="password" id="admin-pin-input" maxlength="8" placeholder="PIN (1234)" />
+          <input type="password" id="admin-pin-input" maxlength="8" placeholder="Digite o PIN" />
           <button class="btn btn-primary" id="btn-unlock-admin">Entrar</button>
         </div>
-        <p id="pin-error" style="color:#f87171; font-size:0.82rem; margin-top:8px; display:none;">PIN incorreto. Tente novamente.</p>
+        <p id="pin-error" style="color:var(--danger); font-size:0.83rem; margin-top:8px; display:none;">PIN incorreto. Tente novamente.</p>
       </div>
 
       <div id="admin-panel-content" style="display:none;">
         <div class="card-box">
           <div class="admin-header">
             <div>
-              <h2 style="font-size:1.2rem;">⚙️ Gerenciar Alunos no Supabase</h2>
-              <p style="color:var(--text-muted); font-size:0.85rem;">As alterações são salvas na nuvem e aparecem para toda a turma.</p>
+              <h2 style="font-family:'Fraunces',serif; font-size:1.3rem;">Cadastro de Alunos e Turmas</h2>
+              <p style="color:var(--text-muted); font-size:0.86rem;">As alterações são atualizadas na hora para todos os participantes.</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-ghost btn-sm" id="btn-change-pin">🔑 Alterar PIN</button>
-              <button class="btn btn-ghost btn-sm" id="btn-lock-admin">🔒 Sair do Admin</button>
+              <button class="btn btn-ghost btn-sm" id="btn-change-pin">Alterar PIN</button>
+              <button class="btn btn-ghost btn-sm" id="btn-lock-admin">Sair</button>
             </div>
           </div>
 
-          <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--gold-light);">➕ Incluir Novo Aluno</h3>
           <form class="add-form" id="form-add-student">
             <div class="input-group">
-              <label for="new-student-name">Nome do Aluno *</label>
+              <label for="new-student-name">Nome do aluno *</label>
               <input type="text" id="new-student-name" placeholder="Ex: Mariana Costa" required />
             </div>
             <div class="input-group">
-              <label for="new-student-nick">Apelido / @ (opcional)</label>
-              <input type="text" id="new-student-nick" placeholder="Ex: @maricosta" />
+              <label for="new-student-turma">Turma *</label>
+              <select id="new-student-turma"></select>
             </div>
-            <button type="submit" class="btn btn-primary" id="btn-add-submit">➕ Incluir Aluno</button>
+            <div class="input-group">
+              <label for="new-student-nick">Apelido (opcional)</label>
+              <input type="text" id="new-student-nick" placeholder="Ex: Mari" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-add-submit">Incluir aluno</button>
           </form>
 
-          <details style="margin-top:16px; background:#0f172a; padding:12px; border-radius:10px; border:1px solid var(--border);">
+          <details style="margin-top:18px; background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border);">
             <summary style="cursor:pointer; font-weight:600; font-size:0.9rem; color:var(--text-muted);">
-              📋 Importar vários alunos de uma vez (colar lista da chamada)
+              Importar lista de chamada (vários alunos de uma vez)
             </summary>
-            <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
-              <textarea id="bulk-students-input" rows="4" placeholder="Cole os nomes separados por linha ou vírgula:&#10;Ana Clara&#10;Bruno Silva&#10;Carlos Eduardo"></textarea>
+            <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+              <div class="input-group" style="max-width:260px;">
+                <label for="bulk-student-turma">Turma para esta lista</label>
+                <select id="bulk-student-turma"></select>
+              </div>
+              <textarea id="bulk-students-input" rows="4" placeholder="Cole um nome por linha:&#10;Ana Clara&#10;Bruno Silva&#10;Carlos Eduardo"></textarea>
               <button type="button" class="btn btn-primary btn-sm" id="btn-bulk-import" style="align-self:flex-start;">
-                Importar Lista para o Banco
+                Importar lista
               </button>
             </div>
           </details>
         </div>
 
         <div class="card-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-            <h3 style="font-size:1rem;">👥 Alunos Cadastrados (<span id="admin-count">0</span>)</h3>
-            <input type="text" id="admin-search" placeholder="Filtrar aluno para excluir..." style="max-width:250px; padding:8px 12px;" />
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3 style="font-size:1rem;">Alunos cadastrados (<span id="admin-count">0</span>)</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="admin-filter-turma" style="width:auto; padding:8px 12px; font-size:0.85rem;">
+                <option value="TODAS">Todas as turmas</option>
+              </select>
+              <input type="text" id="admin-search" placeholder="Filtrar por nome..." style="width:200px; padding:8px 12px; font-size:0.85rem;" />
+            </div>
           </div>
 
           <div class="admin-student-list" id="admin-student-list"></div>
 
-          <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border); display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn btn-danger btn-sm" id="btn-reset-votes">🔄 Zerar Todos os Votos</button>
-            <button class="btn btn-danger btn-sm" id="btn-clear-students">🧹 Excluir Todos os Alunos</button>
+          <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border); display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-danger btn-sm" id="btn-reset-votes">Zerar todos os votos</button>
+            <button class="btn btn-danger btn-sm" id="btn-clear-students">Remover todos os alunos</button>
           </div>
         </div>
       </div>
@@ -723,42 +787,36 @@
 
   <script>
     // ============================================================
-    // 1. CREDENCIAIS DO SUPABASE (SEM /rest/v1/ NO FINAL)
+    // CONFIGURAÇÃO DO BANCO DE DADOS E TURMAS
     // ============================================================
     const SUPABASE_URL = 'https://yzyubqgpttnggoghabju.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_5CgjFgc4wyVFugjHLMu4BQ_EAghddKU';
 
-    // Trava opcional: true = cada aparelho vota 1x por categoria | false = modo sala de aula
+    // Lista de turmas disponíveis nos seletores (edite conforme a sua escola)
+    const TURMAS_DISPONIVEIS = [
+      '9º Ano A',
+      '9º Ano B',
+      '1º Ano EM',
+      '2º Ano EM',
+      '3º Ano EM'
+    ];
+
+    // Trava opcional: true = 1 voto por categoria em cada aparelho | false = modo sala de aula
     const LIMIT_ONE_VOTE_PER_DEVICE = false;
 
-    // ============================================================
-    // 2. INICIALIZAÇÃO DO CLIENTE SUPABASE
-    // ============================================================
-    const isConfigured =
-      SUPABASE_URL.startsWith('https://') &&
-      !SUPABASE_URL.includes('COLE-SEU-PROJETO') &&
-      SUPABASE_ANON_KEY.length > 20;
-
-    let sb = null;
-    if (isConfigured) {
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    } else {
-      document.getElementById('config-warning').style.display = 'block';
-      const badge = document.getElementById('db-status-badge');
-      badge.textContent = '🔴 Supabase não configurado';
-      badge.classList.add('offline');
-    }
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const CATEGORIES = [
       { id: 'melhor', label: '🏆 Melhor do Ano' },
-      { id: 'engracado', label: '😂 Mais Engraçado(a)' },
-      { id: 'estudioso', label: '📚 Mais Estudioso(a)' },
-      { id: 'atrasado', label: '⏰ Mais Atrasado(a)' }
+      { id: 'engracado', label: '😄 Mais Engraçado(a)' },
+      { id: 'estudioso', label: '📚 Mais Dedicado(a)' },
+      { id: 'atrasado', label: '⏰ Sempre Atrasado(a)' }
     ];
 
+    // Paleta terrosa e natural para os avatares
     const AVATAR_COLORS = [
-      '#6366f1', '#ec4899', '#f59e0b', '#10b981',
-      '#3b82f6', '#8b5cf6', '#ef4444', '#14b8a6'
+      '#c86d2d', '#3f624d', '#8c533e', '#4b6b82',
+      '#9e6b3b', '#6d597a', '#b55239', '#4f7768'
     ];
 
     let state = {
@@ -782,12 +840,614 @@
       return id;
     }
 
+    // Popula todos os <select> de turma da página
+    function populateTurmaSelects() {
+      const allTurmas = Array.from(new Set([
+        ...TURMAS_DISPONIVEIS,
+        ...state.students.map(s => s.turma).filter(Boolean)
+      ]));
+
+      // Seletores de cadastro (sem "Todas")
+      ['new-student-turma', 'bulk-student-turma'].forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = allTurmas.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+        if (prev && allTurmas.includes(prev)) el.value = prev;
+      });
+
+      // Seletores de filtro (com "Todas as turmas")
+      ['filter-vote-turma', 'filter-result-turma', 'admin-filter-turma'].forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value || 'TODAS';
+        el.innerHTML = `<option value="TODAS">Todas as turmas</option>` +
+          allTurmas.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+        el.value = (prev === 'TODAS' || allTurmas.includes(prev)) ? prev : 'TODAS';
+      });
+    }
+
     // ============================================================
-    // 3. BUSCAR DADOS DO SUPABASE & REALTIME
+    // SINCRONIZAÇÃO COM O BANCO
     // ============================================================
     async function fetchAllData() {
-      if (!sb) return;
       const badge = document.getElementById('db-status-badge');
 
       try {
-        const [studentsRes, votesRes,
+        const [studentsRes, votesRes, configRes] = await Promise.all([
+          sb.from('students').select('*').order('name', { ascending: true }),
+          sb.from('votes').select('*').order('created_at', { ascending: true }),
+          sb.from('app_config').select('admin_pin').eq('id', 1).maybeSingle()
+        ]);
+
+        if (studentsRes.error) throw studentsRes.error;
+        if (votesRes.error) throw votesRes.error;
+
+        state.students = studentsRes.data || [];
+        state.votes = votesRes.data || [];
+        if (configRes.data?.admin_pin) {
+          state.pin = configRes.data.admin_pin;
+        }
+
+        badge.innerHTML = '<span class="dot"></span> Votação online ativa';
+        badge.classList.remove('offline');
+
+        populateTurmaSelects();
+        updateBadges();
+        renderActiveTab();
+      } catch (err) {
+        console.error('Erro ao carregar dados:', err);
+        badge.innerHTML = '<span class="dot"></span> Sem conexão';
+        badge.classList.add('offline');
+        showToast('Não foi possível conectar ao banco de dados.');
+      }
+    }
+
+    function setupRealtime() {
+      sb.channel('turma-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'students' }, () => fetchAllData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'votes' }, () => fetchAllData())
+        .subscribe();
+    }
+
+    function renderActiveTab() {
+      const activeBtn = document.querySelector('.tab-btn.active');
+      const tab = activeBtn ? activeBtn.dataset.tab : 'votar';
+      if (tab === 'votar') renderVotingGrid();
+      if (tab === 'resultados') renderResults();
+      if (tab === 'admin') renderAdminList();
+    }
+
+    function updateBadges() {
+      document.getElementById('total-votes-badge').textContent = state.votes.length;
+      document.getElementById('total-students-badge').textContent = state.students.length;
+      document.getElementById('admin-count').textContent = state.students.length;
+    }
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function getColor(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 3600);
+    }
+
+    // ============================================================
+    // NAVEGAÇÃO
+    // ============================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        renderActiveTab();
+      });
+    });
+
+    // ============================================================
+    // VOTAÇÃO
+    // ============================================================
+    function renderCategoryPills(containerId, activeId, onSelect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `cat-pill ${cat.id === activeId ? 'active' : ''}`;
+        btn.textContent = cat.label;
+        btn.onclick = () => onSelect(cat.id);
+        container.appendChild(btn);
+      });
+    }
+
+    function renderVotingGrid() {
+      renderCategoryPills('vote-categories', currentVoteCategory, (id) => {
+        currentVoteCategory = id;
+        selectedStudentId = null;
+        renderVotingGrid();
+      });
+
+      const grid = document.getElementById('students-grid');
+      const query = document.getElementById('search-student').value.toLowerCase().trim();
+      const turmaFilter = document.getElementById('filter-vote-turma').value;
+
+      const filtered = state.students.filter(s => {
+        const matchesTurma = turmaFilter === 'TODAS' || (s.turma || 'Sem turma') === turmaFilter;
+        const matchesText = s.name.toLowerCase().includes(query) || (s.nick && s.nick.toLowerCase().includes(query));
+        return matchesTurma && matchesText;
+      });
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:28px;">
+          Nenhum aluno encontrado para este filtro. Cadastre participantes na aba <strong>Coordenação</strong>.
+        </p>`;
+      } else {
+        filtered.forEach(student => {
+          const isSelected = student.id === selectedStudentId;
+          const card = document.createElement('div');
+          card.className = `student-card ${isSelected ? 'selected' : ''}`;
+          card.innerHTML = `
+            <div class="check-badge">✓</div>
+            <div class="avatar" style="background:${getColor(student.name)}">${getInitials(student.name)}</div>
+            <div class="student-name">${escapeHtml(student.name)}</div>
+            <div class="student-nick">${escapeHtml(student.nick || 'Estudante')}</div>
+            <span class="turma-chip">${escapeHtml(student.turma || 'Turma geral')}</span>
+          `;
+          card.onclick = () => {
+            selectedStudentId = (selectedStudentId === student.id) ? null : student.id;
+            renderVotingGrid();
+          };
+          grid.appendChild(card);
+        });
+      }
+
+      updateVoteButton();
+    }
+
+    function updateVoteButton() {
+      const btn = document.getElementById('btn-confirm-vote');
+      const student = state.students.find(s => s.id === selectedStudentId);
+      const cat = CATEGORIES.find(c => c.id === currentVoteCategory);
+
+      if (student) {
+        btn.disabled = false;
+        btn.textContent = `Confirmar voto em ${student.name} — ${cat.label}`;
+      } else {
+        btn.disabled = true;
+        btn.textContent = 'Selecione um colega acima para registrar seu voto';
+      }
+    }
+
+    document.getElementById('search-student').addEventListener('input', renderVotingGrid);
+    document.getElementById('filter-vote-turma').addEventListener('change', () => {
+      selectedStudentId = null;
+      renderVotingGrid();
+    });
+
+    document.getElementById('btn-confirm-vote').addEventListener('click', async () => {
+      if (!selectedStudentId) return;
+
+      const student = state.students.find(s => s.id === selectedStudentId);
+      if (!student) return;
+
+      const deviceId = getDeviceId();
+      if (LIMIT_ONE_VOTE_PER_DEVICE) {
+        const alreadyVoted = state.votes.some(
+          v => v.category_id === currentVoteCategory && v.device_id === deviceId
+        );
+        if (alreadyVoted) {
+          showToast('Você já votou nesta categoria neste aparelho.');
+          return;
+        }
+      }
+
+      const btn = document.getElementById('btn-confirm-vote');
+      btn.disabled = true;
+      btn.textContent = 'Registrando voto...';
+
+      const voterInput = document.getElementById('voter-name');
+      const voterName = voterInput.value.trim() || 'Anônimo';
+
+      const { error } = await sb.from('votes').insert({
+        category_id: currentVoteCategory,
+        student_id: student.id,
+        student_name: student.name,
+        voter_name: voterName,
+        device_id: deviceId
+      });
+
+      if (error) {
+        showToast('Erro ao registrar voto: ' + error.message);
+        updateVoteButton();
+        return;
+      }
+
+      launchConfetti();
+      showToast(`Voto confirmado para ${student.name}!`);
+
+      selectedStudentId = null;
+      voterInput.value = '';
+      document.getElementById('search-student').value = '';
+      await fetchAllData();
+    });
+
+    // ============================================================
+    // RESULTADOS
+    // ============================================================
+    function renderResults() {
+      renderCategoryPills('result-categories', currentResultCategory, (id) => {
+        currentResultCategory = id;
+        renderResults();
+      });
+
+      const cat = CATEGORIES.find(c => c.id === currentResultCategory);
+      const turmaFilter = document.getElementById('filter-result-turma').value;
+
+      const visibleStudents = state.students.filter(s =>
+        turmaFilter === 'TODAS' || (s.turma || 'Sem turma') === turmaFilter
+      );
+      const visibleIds = new Set(visibleStudents.map(s => s.id));
+
+      const catVotes = state.votes.filter(v =>
+        v.category_id === currentResultCategory && visibleIds.has(v.student_id)
+      );
+
+      document.getElementById('result-cat-title').textContent = cat.label;
+      document.getElementById('result-cat-subtitle').textContent =
+        `${catVotes.length} voto(s) computado(s)${turmaFilter !== 'TODAS' ? ' • ' + turmaFilter : ''}`;
+
+      const counts = visibleStudents.map(s => {
+        const count = catVotes.filter(v => v.student_id === s.id).length;
+        return { ...s, count };
+      }).sort((a, b) => b.count - a.count);
+
+      const podiumEl = document.getElementById('podium-container');
+      const top3 = counts.filter(c => c.count > 0).slice(0, 3);
+
+      if (top3.length === 0) {
+        podiumEl.innerHTML = `<p style="color:var(--text-muted); margin:auto;">Ainda não há votos nesta categoria.</p>`;
+      } else {
+        const order = [
+          { item: top3[1], rank: 2, medal: '2º' },
+          { item: top3[0], rank: 1, medal: '1º' },
+          { item: top3[2], rank: 3, medal: '3º' }
+        ].filter(x => x.item);
+
+        podiumEl.innerHTML = order.map(({ item, rank, medal }) => `
+          <div class="podium-item podium-${rank}">
+            <div class="avatar" style="background:${getColor(item.name)}; width:44px; height:44px; font-size:0.95rem;">
+              ${getInitials(item.name)}
+            </div>
+            <div style="font-weight:700; font-size:0.9rem; max-width:140px;" class="truncate">${escapeHtml(item.name)}</div>
+            <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(item.turma || '')}</div>
+            <div class="podium-bar">
+              <span style="font-family:'Fraunces',serif; font-size:1.25rem;">${medal}</span>
+              <span style="font-size:0.84rem; margin-top:4px;">${item.count} voto${item.count > 1 ? 's' : ''}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const listEl = document.getElementById('ranking-list');
+      const total = catVotes.length || 1;
+      listEl.innerHTML = counts.map((item, idx) => {
+        const pct = catVotes.length ? Math.round((item.count / total) * 100) : 0;
+        return `
+          <div class="ranking-row">
+            <div class="ranking-header">
+              <span>${idx + 1}º • ${escapeHtml(item.name)} <small style="color:var(--text-muted); font-weight:500;">(${escapeHtml(item.turma || 'Geral')})</small></span>
+              <span>${item.count} voto(s) (${pct}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const recentEl = document.getElementById('recent-votes-list');
+      const recent = [...state.votes].reverse().slice(0, 8);
+      if (recent.length === 0) {
+        recentEl.textContent = 'Nenhum voto registrado ainda.';
+      } else {
+        recentEl.innerHTML = recent.map(v => {
+          const c = CATEGORIES.find(x => x.id === v.category_id);
+          const hora = v.created_at
+            ? new Date(v.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            : '';
+          return `<div style="padding:6px 0; border-bottom:1px solid var(--border);">
+            <strong>${escapeHtml(v.voter_name || 'Anônimo')}</strong> votou em <strong>${escapeHtml(v.student_name)}</strong>
+            (${c ? c.label : ''}) <span style="opacity:0.7;">• ${hora}</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    document.getElementById('filter-result-turma').addEventListener('change', renderResults);
+
+    document.getElementById('btn-copy-results').addEventListener('click', () => {
+      const cat = CATEGORIES.find(c => c.id === currentResultCategory);
+      const turmaFilter = document.getElementById('filter-result-turma').value;
+      const visibleStudents = state.students.filter(s =>
+        turmaFilter === 'TODAS' || (s.turma || 'Sem turma') === turmaFilter
+      );
+      const visibleIds = new Set(visibleStudents.map(s => s.id));
+      const catVotes = state.votes.filter(v =>
+        v.category_id === currentResultCategory && visibleIds.has(v.student_id)
+      );
+
+      const counts = visibleStudents.map(s => ({
+        name: s.name,
+        turma: s.turma || '',
+        count: catVotes.filter(v => v.student_id === s.id).length
+      })).sort((a, b) => b.count - a.count);
+
+      let text = `*${cat.label}${turmaFilter !== 'TODAS' ? ' (' + turmaFilter + ')' : ''} — Resultado*\n`;
+      text += `Total de votos: ${catVotes.length}\n\n`;
+      counts.forEach((c, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`;
+        text += `${medal} ${c.name} (${c.turma}): ${c.count} voto(s)\n`;
+      });
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Placar copiado para a área de transferência!');
+      });
+    });
+
+    // ============================================================
+    // COORDENAÇÃO / ADMIN
+    // ============================================================
+    document.getElementById('btn-unlock-admin').addEventListener('click', tryUnlockAdmin);
+    document.getElementById('admin-pin-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryUnlockAdmin();
+    });
+
+    function tryUnlockAdmin() {
+      const input = document.getElementById('admin-pin-input');
+      const err = document.getElementById('pin-error');
+      if (input.value === state.pin) {
+        isAdminUnlocked = true;
+        input.value = '';
+        err.style.display = 'none';
+        document.getElementById('admin-lock-screen').style.display = 'none';
+        document.getElementById('admin-panel-content').style.display = 'block';
+        renderAdminList();
+      } else {
+        err.style.display = 'block';
+      }
+    }
+
+    document.getElementById('btn-lock-admin').addEventListener('click', () => {
+      isAdminUnlocked = false;
+      document.getElementById('admin-lock-screen').style.display = 'block';
+      document.getElementById('admin-panel-content').style.display = 'none';
+    });
+
+    document.getElementById('btn-change-pin').addEventListener('click', async () => {
+      const novoPin = prompt('Digite o novo PIN da coordenação (4 a 8 dígitos):');
+      if (novoPin && novoPin.trim().length >= 4) {
+        const { error } = await sb
+          .from('app_config')
+          .upsert({ id: 1, admin_pin: novoPin.trim() });
+
+        if (error) {
+          showToast('Erro ao salvar PIN: ' + error.message);
+          return;
+        }
+        state.pin = novoPin.trim();
+        showToast('Novo PIN salvo com sucesso!');
+      } else if (novoPin !== null) {
+        alert('O PIN precisa ter pelo menos 4 caracteres.');
+      }
+    });
+
+    document.getElementById('form-add-student').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const nameInput = document.getElementById('new-student-name');
+      const turmaSelect = document.getElementById('new-student-turma');
+      const nickInput = document.getElementById('new-student-nick');
+      const submitBtn = document.getElementById('btn-add-submit');
+
+      const name = nameInput.value.trim();
+      const turma = turmaSelect.value;
+      const nick = nickInput.value.trim();
+      if (!name) return;
+
+      const exists = state.students.some(
+        s => s.name.toLowerCase() === name.toLowerCase() && (s.turma || '') === turma
+      );
+      if (exists) {
+        showToast('Este aluno já está cadastrado nesta turma.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const { error } = await sb.from('students').insert({ name, turma, nick });
+      submitBtn.disabled = false;
+
+      if (error) {
+        showToast('Erro ao incluir aluno: ' + error.message);
+        return;
+      }
+
+      nameInput.value = '';
+      nickInput.value = '';
+      nameInput.focus();
+      await fetchAllData();
+      showToast(`${name} (${turma}) incluído(a)!`);
+    });
+
+    document.getElementById('btn-bulk-import').addEventListener('click', async () => {
+      const textarea = document.getElementById('bulk-students-input');
+      const turma = document.getElementById('bulk-student-turma').value;
+      const names = textarea.value.split(/[\n,;]+/).map(n => n.trim()).filter(Boolean);
+      if (names.length === 0) return;
+
+      const rowsToInsert = [];
+      names.forEach(name => {
+        const exists = state.students.some(s => s.name.toLowerCase() === name.toLowerCase() && (s.turma || '') === turma) ||
+                       rowsToInsert.some(r => r.name.toLowerCase() === name.toLowerCase());
+        if (!exists) rowsToInsert.push({ name, turma, nick: '' });
+      });
+
+      if (rowsToInsert.length === 0) {
+        showToast('Todos esses nomes já estão cadastrados nessa turma.');
+        return;
+      }
+
+      const { error } = await sb.from('students').insert(rowsToInsert);
+      if (error) {
+        showToast('Erro ao importar: ' + error.message);
+        return;
+      }
+
+      textarea.value = '';
+      await fetchAllData();
+      showToast(`${rowsToInsert.length} aluno(s) importado(s) para ${turma}!`);
+    });
+
+    function renderAdminList() {
+      updateBadges();
+      if (!isAdminUnlocked) return;
+
+      const listEl = document.getElementById('admin-student-list');
+      const filter = document.getElementById('admin-search').value.toLowerCase().trim();
+      const turmaFilter = document.getElementById('admin-filter-turma').value;
+
+      const filtered = state.students.filter(s => {
+        const matchesTurma = turmaFilter === 'TODAS' || (s.turma || '') === turmaFilter;
+        const matchesText = s.name.toLowerCase().includes(filter) || (s.nick && s.nick.toLowerCase().includes(filter));
+        return matchesTurma && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1;">Nenhum aluno encontrado.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(student => {
+        const voteCount = state.votes.filter(v => v.student_id === student.id).length;
+        return `
+          <div class="admin-student-item">
+            <div class="admin-student-info">
+              <div class="mini-avatar" style="background:${getColor(student.name)}">${getInitials(student.name)}</div>
+              <div style="min-width:0;">
+                <div style="font-weight:700; font-size:0.92rem;" class="truncate">${escapeHtml(student.name)}</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);" class="truncate">
+                  ${escapeHtml(student.turma || 'Sem turma')} • ${voteCount} voto(s)
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="deleteStudent('${student.id}', '${escapeHtml(student.name)}')">
+              Excluir
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('admin-search').addEventListener('input', renderAdminList);
+    document.getElementById('admin-filter-turma').addEventListener('change', renderAdminList);
+
+    window.deleteStudent = async function(studentId, studentName) {
+      if (!confirm(`Remover "${studentName}" da votação?`)) return;
+
+      const { error } = await sb.from('students').delete().eq('id', studentId);
+      if (error) {
+        showToast('Erro ao excluir: ' + error.message);
+        return;
+      }
+
+      if (selectedStudentId === studentId) selectedStudentId = null;
+      await fetchAllData();
+      showToast(`${studentName} removido(a).`);
+    };
+
+    document.getElementById('btn-reset-votes').addEventListener('click', async () => {
+      if (!confirm('Tem certeza que deseja zerar TODOS os votos registrados?')) return;
+
+      const { error } = await sb.from('votes').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      if (error) {
+        showToast('Erro ao zerar votos: ' + error.message);
+        return;
+      }
+
+      await fetchAllData();
+      showToast('Todos os votos foram zerados!');
+    });
+
+    document.getElementById('btn-clear-students').addEventListener('click', async () => {
+      if (!confirm('Isso vai remover TODOS os alunos e votos cadastrados. Deseja continuar?')) return;
+
+      const { error } = await sb.from('students').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      if (error) {
+        showToast('Erro ao remover alunos: ' + error.message);
+        return;
+      }
+
+      selectedStudentId = null;
+      await fetchAllData();
+      showToast('Lista de alunos limpa!');
+    });
+
+    // ============================================================
+    // UTILITÁRIOS & CELEBRAÇÃO
+    // ============================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.5,
+        r: Math.random() * 6 + 4,
+        dx: (Math.random() - 0.5) * 3.5,
+        dy: Math.random() * 3.8 + 2.5,
+        color: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)]
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+        });
+        frame++;
+        if (frame < 85) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    populateTurmaSelects();
+    fetchAllData();
+    setupRealtime();
+  </script>
+</body>
+</html>
